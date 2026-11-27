@@ -1,0 +1,20 @@
+# Render Blueprint: New → Blueprint → pick your repo. Free web service + your Supabase DATABASE_URL.
+services:
+  - type: web
+    name: gemfall-arena
+    runtime: node
+    plan: free
+    buildCommand: npm install --omit=dev
+    startCommand: node server.js
+    healthCheckPath: /api/ping
+    envVars:
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: REGION
+        value: eu
+      - key: SERVER_NAME
+        value: Gemfall Europe
+      - key: CORS_ORIGIN
+        value: "*"

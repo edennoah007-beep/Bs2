@@ -1,0 +1,46 @@
+plugins { id 'com.android.application' }
+
+def env = System.getenv()
+def hasReleaseKey = env.KEYSTORE_BASE64 && env.KEYSTORE_PASSWORD && env.KEY_ALIAS && env.KEY_PASSWORD
+
+android {
+    namespace 'com.gemfall.arena'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.gemfall.arena'
+        minSdk 24
+        targetSdk 34
+        versionCode((env.VERSION_CODE ?: '1') as int)
+        versionName "1.0.${env.VERSION_CODE ?: '1'}"
+    }
+    signingConfigs {
+        // Shared key committed to the repo so every build installs as an update over the last one.
+        shared {
+            storeFile file('gemfall-shared.keystore')
+            storePassword 'gemfall'
+            keyAlias 'gemfall'
+            keyPassword 'gemfall'
+        }
+        if (hasReleaseKey) {
+            privateKey {
+                storeFile file("${rootDir}/release.keystore")
+                storePassword env.KEYSTORE_PASSWORD
+                keyAlias env.KEY_ALIAS
+                keyPassword env.KEY_PASSWORD
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig hasReleaseKey ? signingConfigs.privateKey : signingConfigs.shared
+        }
+        debug { signingConfig signingConfigs.shared }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    lint { checkReleaseBuilds false; abortOnError false }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.11.0'
+}

@@ -1,0 +1,21 @@
+{
+  "name": "gemfall-arena",
+  "version": "1.0.0",
+  "description": "Free 3D multiplayer arena brawler for Android browsers — HTML5 + Three.js client, authoritative Node.js server.",
+  "main": "server.js",
+  "private": true,
+  "license": "MIT",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "test": "node test/sim.test.js && node test/multiplayer.test.js",
+    "test:full": "node test/fullmatch.test.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "optionalDependencies": {
+    "pg": "^8.13.0"
+  }
+}
