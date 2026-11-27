@@ -302,7 +302,7 @@ export class BrawlerEditor {
   close() { this.el.classList.remove('show'); this.stopPreview(); this.el.innerHTML = ''; this.app.onEditorClosed && this.app.onEditorClosed(); }
   startPreview() {
     const cv = this.el.querySelector('#edCanvas'); const r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); r.setPixelRatio(Math.min(2, devicePixelRatio)); r.outputColorSpace = THREE.SRGBColorSpace;
-    const sc = new THREE.Scene(); const cam = new THREE.PerspectiveCamera(35, 1, 0.1, 50); cam.position.set(0, 1.4, 4.2); cam.lookAt(0, 0.7, 0);
+    const sc = new THREE.Scene(); const cam = new THREE.PerspectiveCamera(35, 1, 0.1, 50); cam.position.set(0, 1.25, 5.4); cam.lookAt(0, 0.62, 0);
     sc.add(new THREE.HemisphereLight('#ffffff', '#6a5acd', 1.4)); const d = new THREE.DirectionalLight('#ffffff', 1.6); d.position.set(2, 4, 3); sc.add(d);
     const plat = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.2, 0.15, 32), new THREE.MeshToonMaterial({ color: '#ffd23d' })); plat.position.y = -0.08; sc.add(plat);
     this.preview = { r, sc, cam, rotY: 0.4, last: performance.now(), demo: null, demoT: 0 }; this.rebuildChar();
@@ -352,7 +352,7 @@ export class BrawlerEditor {
         ${this.select('rarity', S.RARITIES, 'Rarity')}<label class="sl"><span>Role</span><input type="text" maxlength="20" value="${esc(d.role || '')}" data-path="role"></label>
         <label class="sl"><span>Color</span><input type="color" value="${esc(d.color)}" data-path="color"></label>
         <div class="box"><b>3D model</b><p class="hint">Upload GLB, GLTF (+ .bin/textures), FBX or OBJ, plus optional PNG textures. Max 15 MB each. Models are converted to GLB on your device.</p>
-        <input type="file" id="edFile" multiple accept=".glb,.gltf,.fbx,.obj,.bin,.png,.jpg,.jpeg"><div id="edFileStatus" class="hint">${d.model.type === 'custom' ? 'Custom model: ' + esc(d.model.url) : 'Using built-in look'}</div>
+        <input type="file" id="edFile" multiple accept=".glb,.gltf,.fbx,.obj,.bin,.png,.jpg,.jpeg"><div id="edFileStatus" class="hint">${d.model.type === 'custom' ? (d.model.url.startsWith('/api') ? '✓ Custom model (saved on server)' : '✓ Custom model (saved on this device)') : 'Using built-in look'}</div>
         ${d.model.type === 'custom' ? '<button class="btn small" data-ed="rmmodel">Use built-in look instead</button>' : ''}
         ${this.slider('model.scale', [0.3, 3, 1, 0.05], 'Model size')}${this.slider('model.rotY', [-180, 180, 0, 5], 'Model rotation °')}</div>
         <div class="box"><b>Built-in look</b> (used when no model is uploaded)${this.select('look.body', LOOKS.body, 'Body')}${this.select('look.hat', LOOKS.hat, 'Headwear')}${this.select('look.weapon', LOOKS.weapon, 'Weapon')}</div>

@@ -202,7 +202,7 @@ class App {
     const def = opts.brawler || this.brawlerDef(this.selected) || S.BUILTIN_BRAWLERS[0];
     const v = S.validateBrawler(def); const me = { id: 'you', name: this.profile.username || 'You', team: 0, brawler: def.custom ? Object.assign(v.brawler, { model: def.model, sounds: def.sounds }) : def, level: this.level(def.id), skin: (this.profile.brawlers[def.id] || {}).skin || 0 };
     const md = S.MODES[mode]; const players = [me]; const diff = opts.diff || this.settings.botDiff; const pool = S.BUILTIN_BRAWLERS;
-    const bot = (i, team, extra) => Object.assign({ id: 'bot' + i, name: `🤖 Bot ${i} (AI · ${diff})`, team, isBot: true, difficulty: diff, brawler: pool[(i * 3 + 1) % pool.length], level: 1 + (i % 4) }, extra || {});
+    const bot = (i, team, extra) => Object.assign({ id: 'bot' + i, name: `🤖 Bot ${i} (AI)`, team, isBot: true, difficulty: diff, brawler: pool[(i * 3 + 1) % pool.length], level: 1 + (i % 4) }, extra || {});
     if (mode === 'training') { for (let i = 1; i <= 3; i++) players.push(bot(i, 1, opts.fight ? {} : { dummy: true, name: '🎯 Target Dummy ' + i, brawler: pool[i] })); }
     else if (md.teams === 2) { let i = 1; for (; i < md.size; i++) players.push(bot(i, 0)); for (let k = 0; k < md.size; k++, i++) players.push(bot(i, 1)); }
     else for (let i = 1; i < md.teams * md.size; i++) players.push(bot(i, 0));

@@ -193,7 +193,7 @@ export class MatchView {
     const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.42, 20), new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: 0.25, depthWrite: false })); shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.02;
     const ring = new THREE.Mesh(new THREE.RingGeometry(0.4, 0.47, 28), new THREE.MeshBasicMaterial({ color: p.id === this.you ? '#7dff9b' : p.team === this.team ? '#3fa9ff' : '#ff4d6d', side: THREE.DoubleSide })); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.03;
     const g = new THREE.Group(); g.add(ch.root, shadow, ring); g.visible = false; this.scene.add(g);
-    ch.root.scale.setScalar(0.9);
+    ch.root.scale.setScalar(1.1);
     this.ents.set(p.id, { info: p, ch, g, ring, x: 0, y: 0, a: 0, vis: false, lastHp: null, sum: false });
   }
   summonEnt(o) {
@@ -295,7 +295,7 @@ export class MatchView {
     switch (e.k) {
       case 'hit': {
         const ent = e.id && this.ents.get(e.id); if (ent && ent.ch) ent.ch.trigger('hit');
-        this.dmgNums.push({ x: e.x, y: e.y, z: 1.6, t: 0.9, txt: String(e.d), col: e.id === this.you ? '#ff6b6b' : e.by === this.you ? '#ffffff' : '#ffd6a5' });
+        this.dmgNums.push({ x: e.x, y: e.y, z: 2.6, t: 0.9, txt: String(e.d), col: e.id === this.you ? '#ff6b6b' : e.by === this.you ? '#ffffff' : '#ffd6a5' });
         P.burst(e.x, e.y, 0.8, '#ffdf6b', 6, 2.5, 0.35, 1.5);
         if (e.by === this.you || e.id === this.you) { A.play('hit'); const ow = this.info.get(e.by); if (ow && ow.brawler.sounds && ow.brawler.sounds.hit) A.playUrl(ow.brawler.sounds.hit); if (e.id === this.you && navigator.vibrate && this.app.settings.haptics) navigator.vibrate(15); }
         break;
@@ -351,7 +351,7 @@ export class MatchView {
       ent.a = lerpAng(ent.a, ang, Math.min(1, dt * 18));
       const dead = ob.f & 1; ent.g.visible = !dead; ent.vis = !dead;
       ent.g.position.set(x, ob.z ? lerp(oa.z || 0, ob.z, k) : 0, y);
-      if (ent.ch) { ent.ch.root.rotation.y = Math.PI / 2 - ent.a; const sz = (ob.sz || 1) * 0.9; ent.ch.root.scale.setScalar(lerp(ent.ch.root.scale.x, sz, Math.min(1, dt * 6))); ent.ch.update(dt, ent.moving, 1); ent.ch.setOpacity(ob.f & 2 ? (ent.info.team === this.team ? 0.5 : 0.75) : 1); }
+      if (ent.ch) { ent.ch.root.rotation.y = Math.PI / 2 - ent.a; const sz = (ob.sz || 1) * 1.1; ent.ch.root.scale.setScalar(lerp(ent.ch.root.scale.x, sz, Math.min(1, dt * 6))); ent.ch.update(dt, ent.moving, 1); ent.ch.setOpacity(ob.f & 2 ? (ent.info.team === this.team ? 0.5 : 0.75) : 1); }
       else ent.g.rotation.y = Math.PI / 2 - ent.a;
       ent.hp = ob.h; ent.m = ob.m; ent.f = ob.f; ent.o = ob;
     }
@@ -386,9 +386,9 @@ export class MatchView {
     // camera
     const me = this.ents.get(this.you); const fx = me ? me.x : this.grid.w / 2, fz = me ? me.y : this.grid.h / 2;
     const camX = Math.max(4, Math.min(this.grid.w - 4, fx)); const camZ = fz; const f = this.flip ? -1 : 1;
-    const tgt = new THREE.Vector3(camX, 0, camZ + f * 1.2); const pos = new THREE.Vector3(camX, 15.5, camZ + f * 9.5);
+    const pos = new THREE.Vector3(camX, 11.5, camZ + f * 7.2);
     if (!this.camInit) { this.cam.position.copy(pos); this.camInit = true; } else this.cam.position.lerp(pos, Math.min(1, dt * 6));
-    this.cam.lookAt(this.cam.position.x, 0, this.cam.position.z - f * 8.3);
+    this.cam.lookAt(this.cam.position.x, 0, this.cam.position.z - f * 6.4);
     if (me) { this.youRing.position.set(me.x, 0.04, me.y); this.youRing.rotation.z = this.t; }
     this.updateAim(me);
     this.render();
@@ -411,16 +411,16 @@ export class MatchView {
     const v = new THREE.Vector3(); const proj = (px, py, pz) => { v.set(px, pz, py).project(this.cam); return { x: (v.x * 0.5 + 0.5) * innerWidth, y: (-v.y * 0.5 + 0.5) * innerHeight, ok: v.z < 1 }; };
     x.textAlign = 'center'; x.font = 'bold 11px system-ui, sans-serif';
     for (const [id, e] of this.ents) {
-      if (!e.vis || e.hp == null) continue; const s = proj(e.x, e.y, e.sum ? 1.0 : 1.75 + (e.o && e.o.z ? e.o.z : 0)); if (!s.ok) continue;
+      if (!e.vis || e.hp == null) continue; const s = proj(e.x, e.y, e.sum ? 1.1 : 2.35 + (e.o && e.o.z ? e.o.z : 0) + (e.o && e.o.sz ? (e.o.sz - 1) * 1.4 : 0)); if (!s.ok) continue;
       const mine = id === this.you; const ally = e.info.team === this.team; const w = e.sum ? 34 : 54;
-      x.fillStyle = 'rgba(0,0,0,.55)'; x.fillRect(s.x - w / 2 - 2, s.y - 2, w + 4, 9);
-      x.fillStyle = mine ? '#7dff9b' : ally ? '#3fa9ff' : '#ff4d6d'; x.fillRect(s.x - w / 2, s.y, w * Math.max(0, Math.min(1, e.hp / e.m)), 5);
-      if (e.f & 8) { x.fillStyle = '#6be3ff'; x.fillRect(s.x - w / 2, s.y + 5, w, 2); }
+      const bh = e.sum ? 5 : 11; x.fillStyle = 'rgba(0,0,0,.6)'; x.fillRect(s.x - w / 2 - 2, s.y - 2, w + 4, bh + 4);
+      x.fillStyle = mine ? '#4fdc7f' : ally ? '#3fa9ff' : '#ff4d6d'; x.fillRect(s.x - w / 2, s.y, w * Math.max(0, Math.min(1, e.hp / e.m)), bh);
+      if (e.f & 8) { x.fillStyle = '#6be3ff'; x.fillRect(s.x - w / 2, s.y + bh - 2, w, 2); }
       if (!e.sum) {
         x.fillStyle = '#fff'; x.strokeStyle = 'rgba(0,0,0,.7)'; x.lineWidth = 3; const nm = (e.info.isBot ? '🤖 ' : '') + e.info.name.replace(/^🤖\s*/, '') + (e.f & 1024 ? ' (AI)' : '');
         x.strokeText(nm, s.x, s.y - 5); x.fillText(nm, s.x, s.y - 5);
-        x.font = 'bold 10px system-ui'; x.strokeText(String(e.hp), s.x, s.y + 17); x.fillText(String(e.hp), s.x, s.y + 17); x.font = 'bold 11px system-ui';
-        if (mine && e.o && e.o.am !== undefined) { const n = this.youInfo.brawler.stats.ammo; const sw = (w - (n - 1) * 2) / n; for (let i = 0; i < n; i++) { const fill = Math.max(0, Math.min(1, e.o.am - i)); x.fillStyle = 'rgba(0,0,0,.5)'; x.fillRect(s.x - w / 2 + i * (sw + 2), s.y + 22, sw, 4); x.fillStyle = fill >= 1 ? '#ff9f43' : '#a86a2c'; x.fillRect(s.x - w / 2 + i * (sw + 2), s.y + 22, sw * fill, 4); } }
+        x.font = 'bold 10px system-ui'; x.lineWidth = 2.5; x.strokeText(String(e.hp), s.x, s.y + 9.5); x.fillText(String(e.hp), s.x, s.y + 9.5); x.font = 'bold 11px system-ui';
+        if (mine && e.o && e.o.am !== undefined) { const n = this.youInfo.brawler.stats.ammo; const sw = (w - (n - 1) * 2) / n; for (let i = 0; i < n; i++) { const fill = Math.max(0, Math.min(1, e.o.am - i)); x.fillStyle = 'rgba(0,0,0,.5)'; x.fillRect(s.x - w / 2 + i * (sw + 2), s.y + 14, sw, 4); x.fillStyle = fill >= 1 ? '#ff9f43' : '#a86a2c'; x.fillRect(s.x - w / 2 + i * (sw + 2), s.y + 14, sw * fill, 4); } }
         if (e.o && e.o.g) { x.fillStyle = '#c77dff'; x.strokeText('💎' + e.o.g, s.x, s.y - 18); x.fillText('💎' + e.o.g, s.x, s.y - 18); }
         if (e.f & 4) { x.fillText('💫', s.x + w / 2 + 8, s.y + 4); }
         if (e.f & 64) { x.fillText('⚽', s.x - w / 2 - 9, s.y + 4); }
